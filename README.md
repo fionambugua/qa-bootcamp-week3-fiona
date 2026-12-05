@@ -56,3 +56,14 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+## Day 12 – SQL and Python Basics
+
+### SQL
+- Practised SELECT, WHERE, COUNT, GROUP BY, HAVING,
+  LEFT JOIN and NULL queries.
+- Created five data-quality checks in sql/data-quality.sql.
+
+### Python
+- Practised dictionaries, functions and conditionals.
+- Implemented a profile validator in Python to handle
+  missing settings and notifications safely.
