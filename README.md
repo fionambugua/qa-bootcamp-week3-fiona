@@ -1,69 +1,112 @@
-# QA Bootcamp: Week 3 starter
+# QA Bootcamp: Week 3
 
-This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
+This repository contains my Week 3 QA Bootcamp exercises, covering Python basics, pytest, API testing, fixtures and SQLite data-quality testing.
 
 ## What's in here
 
-| Folder | What it's for |
+| Folder | What's inside |
 |---|---|
-| `data/` | `shop.db`, a SQLite database for an online hardware shop (customers, products, orders, order_items). |
-| `sql/` | Your SQL queries go here. |
-| `python_basics/` | Your Python practice scripts go here. |
-| `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `data/` | SQLite database (`shop.db`) |
+| `sql/` | SQL data-quality queries |
+| `python_basics/` | Python practice scripts |
+| `src/` | Application code under test |
+| `tests/` | Pytest test cases and fixtures |
 
-## You need
+## Requirements
 
-Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
+- Python 3.9 or newer
+- pip
+- pytest
+- requests
 
-## Set up
+## Setup
 
-Create a virtual environment in the project folder:
+Create and activate a virtual environment:
 
 ```bash
 python3 -m venv venv
-```
-
-Activate it.
-
-Mac or Linux:
-
-```bash
 source venv/bin/activate
 ```
 
-Windows:
+On Windows:
 
-```
+```bash
 venv\Scripts\activate
 ```
 
-Install the packages:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
+pip install requests
 ```
 
-## Run the tests
+## Running the tests
+
+Run the complete test suite:
 
 ```bash
-pytest
+pytest -v
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Run individual test files:
 
-```python
-from chatbot import ask, all_answers
-from agent import run_agent
+```bash
+pytest tests/test_pytest_basics.py -v
+pytest tests/test_profile_validator.py -v
+pytest tests/test_api.py -v
+pytest tests/test_cart.py -v
+pytest tests/test_shop_data.py -v
 ```
-## Day 12 – SQL and Python Basics
 
-### SQL
-- Practised SELECT, WHERE, COUNT, GROUP BY, HAVING,
-  LEFT JOIN and NULL queries.
-- Created five data-quality checks in sql/data-quality.sql.
+For detailed fixture output:
 
-### Python
-- Practised dictionaries, functions and conditionals.
-- Implemented a profile validator in Python to handle
-  missing settings and notifications safely.
+```bash
+pytest tests/test_fixture_demo.py -v -s
+```
+
+## Week 3 – Day 13: Pytest and API Testing
+
+### Pytest basics
+- Created basic pytest tests.
+- Practised test assertions and test execution.
+- Used parametrization to test multiple profile notification scenarios.
+
+### API testing
+- Used the Python `requests` library to send GET requests.
+- Tested the products endpoint.
+- Checked HTTP status codes, response data and product information.
+
+### Fixtures
+- Created pytest fixtures in `tests/conftest.py`.
+- Implemented a cart fixture that creates a cart before testing and deletes it afterwards.
+- Implemented a read-only SQLite database fixture that closes the connection after testing.
+
+### Cart testing
+- Tested successful product addition to a cart.
+- Tested adding a product without providing quantity.
+
+### Database quality testing
+Implemented two SQL-based tests:
+
+1. Every order must belong to an existing customer.
+2. No two customers should share an email address.
+
+### Known findings
+
+The latest full test run produced:
+
+- 10 passed
+- 3 failed
+
+The outstanding findings are:
+
+1. The missing-quantity cart test receives HTTP 404 instead of the expected HTTP 422.
+2. Three orders reference customer IDs that do not exist.
+3. Two customer email addresses have duplicate records.
+
+The database tests identified existing data-quality issues. The database was not modified.
+
+## Evidence
+
+Screenshots of test execution and results are retained as part of the Day 13 submission.
