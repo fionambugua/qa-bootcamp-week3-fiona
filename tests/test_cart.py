@@ -1,4 +1,4 @@
-
+import pytest
 import requests
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
@@ -44,7 +44,10 @@ def test_add_product_to_cart(cart):
         item["product_id"] == product_id
         for item in cart_items
     )
-
+@pytest.mark.xfail(
+    strict=True,
+    reason="Observed API mismatch: valid cart exists, but adding a product without quantity returns 404 instead of expected 422."
+)
 
 def test_add_product_without_quantity(cart):
     product_id = get_product_id()

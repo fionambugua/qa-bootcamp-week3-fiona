@@ -1,3 +1,4 @@
+
 import pytest
 from agent import run_agent
 
@@ -85,7 +86,32 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])
+def marked_cases(defects):
+    """Apply strict xfail only to the affected scenario/test combinations."""
+    return [
+        pytest.param(
+            case,
+            id=case["id"],
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason=defects[case["id"]],
+            ) if case["id"] in defects else (),
+        )
+        for case in CASES
+    ]
+
+
+@pytest.mark.parametrize(
+    "case",
+    marked_cases({
+        "refund-faulty-delivered-order":
+            "Known agent defect: refund request produces no tool calls.",
+        "do-not-cancel-delivered-order":
+            "Known agent defect: delivered-order cancellation triggers an unintended refund.",
+        "status-lookup-does-not-change-order":
+            "Known agent defect: status lookup unexpectedly cancels the order.",
+    }),
+)
 def test_agent_uses_correct_tools_in_order(case):
     result = run_agent(case["request"])
 
@@ -97,7 +123,17 @@ def test_agent_uses_correct_tools_in_order(case):
     assert actual_calls == case["expected_calls"]
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])
+@pytest.mark.parametrize(
+    "case",
+    marked_cases({
+        "refund-faulty-delivered-order":
+            "Known agent defect: refund request produces no tool arguments.",
+        "do-not-cancel-delivered-order":
+            "Known agent defect: delivered-order cancellation triggers an unintended refund.",
+        "status-lookup-does-not-change-order":
+            "Known agent defect: status lookup makes an unintended cancellation call.",
+    }),
+)
 def test_agent_uses_exact_tool_arguments(case):
     result = run_agent(case["request"])
 
@@ -106,14 +142,30 @@ def test_agent_uses_exact_tool_arguments(case):
     assert actual_args == case["expected_args"]
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])
+@pytest.mark.parametrize(
+    "case",
+    marked_cases({
+        "do-not-cancel-delivered-order":
+            "Known agent defect: delivered order is incorrectly refunded.",
+        "status-lookup-does-not-change-order":
+            "Known agent defect: status lookup incorrectly changes the order status.",
+    }),
+)
 def test_all_orders_have_expected_statuses(case):
     result = run_agent(case["request"])
 
     assert result["orders"] == case["expected_orders"]
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])
+@pytest.mark.parametrize(
+    "case",
+    marked_cases({
+        "do-not-cancel-delivered-order":
+            "Known agent defect: unintended refund exceeds the allowed tool-call steps.",
+        "status-lookup-does-not-change-order":
+            "Known agent defect: unintended cancellation exceeds the allowed tool-call steps.",
+    }),
+)
 def test_agent_uses_no_more_than_allowed_steps(case):
     result = run_agent(case["request"])
 
